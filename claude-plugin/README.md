@@ -1,21 +1,20 @@
-# Spork Plugin for Claude
+# Spork
 
-This Claude plugin pairs Spork's hosted MCP connector (`https://mcp.spork.run/mcp/core`) with a workflow skill (`skills/spork/SKILL.md`) so Claude knows when and how to combine Spork's 7 web and media utility tools:
+More tools than you can shake a fork or spoon at.
 
-- Website screenshots (desktop, mobile, full-page, element selector, banner blocking)
-- Webpage and document (PDF, DOCX, XLSX, CSV) extraction to Markdown
-- Schema-validated structured JSON extraction from live webpages
-- Print-ready HTML and URL to PDF rendering
-- Image background removal (BiRefNet cutouts)
-- Image resizing, cropping, format conversion, compression, and watermarking
-- Zero-retention Whisper audio transcription (SRT, VTT, and word timestamps)
+Spork brings 7 everyday web and media utility tools into Claude under one credit wallet with OAuth sign-in, per-agent spend caps, automatic failure refunds, and optional zero data retention:
 
-All tools share one credit wallet with OAuth 2.1 + PKCE sign-in, per-agent spend caps, zero-credit failure refunds, and optional Zero Data Retention (`store: false`).
+- **Website screenshots:** capture desktop, mobile, full-page, or element screenshots of public webpages with cookie-banner and ad blocking.
+- **Webpage and document to Markdown:** turn rendered public webpages, PDFs, Word documents, and spreadsheets into clean Markdown.
+- **Structured JSON extraction:** extract schema-validated JSON from public webpages.
+- **HTML and URL to PDF:** render HTML or public webpages into print-ready PDFs with custom margins, headers, and footers.
+- **Background removal:** create clean transparent image cutouts with optional tight cropping or solid backgrounds.
+- **Image transforms:** resize, crop, rotate, convert formats (PNG, JPEG, WebP, AVIF), compress, and watermark images.
+- **Audio transcription:** zero-retention Whisper speech-to-text with word timestamps, SRT, and VTT captions.
 
-## Documentation & Policies
+## Links
 
-- Documentation: https://spork.run/docs/mcp
-- Claude Setup Guide: https://spork.run/agents/claude
-- Support: https://spork.run/contact
-- Privacy Policy: https://spork.run/legal/privacy
-- Terms of Service: https://spork.run/legal/terms
+- [Documentation](https://spork.run/docs/mcp)
+- [Support](https://spork.run/contact)
+- [Privacy Policy](https://spork.run/legal/privacy)
+- [Terms of Service](https://spork.run/legal/terms)
