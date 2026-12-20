@@ -1,0 +1,1477 @@
+{
+  "author": "spork-run",
+  "authorUrl": "https://github.com/spork-run",
+  "cloudEndpoint": "https://mcp.spork.run/mcp",
+  "description": "More tools than you can shake a fork or spoon at.",
+  "homepage": "https://spork.run",
+  "identifier": "spork",
+  "name": "Spork",
+  "prompts": [
+    {
+      "name": "product-photo-studio",
+      "title": "Product Photo Studio (Generate -> Cutout)",
+      "description": "Generate a studio product photograph with `generate_image` (FLUX.2) on a transparent PNG background in one call (`transparent_background: true`).",
+      "arguments": [
+        {
+          "name": "product",
+          "description": "Product description (e.g. \"matte black espresso grinder\").",
+          "required": true
+        },
+        {
+          "name": "model",
+          "description": "FLUX.2 variant: klein-4b (2 credits) or klein-9b (10 credits). Default klein-4b.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "webpage-audit-pdf",
+      "title": "Webpage Visual + Content Audit PDF",
+      "description": "Capture a Retina banner-blocked `screenshot_website` and clean `url_to_markdown`, synthesize a concise audit, and render it to a print-ready PDF via `html_to_pdf`.",
+      "arguments": [
+        {
+          "name": "url",
+          "description": "Public https:// webpage URL to audit.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "audio-meeting-notes",
+      "title": "Zero-Retention Audio Meeting Notes",
+      "description": "Transcribe an audio recording URL with zero-retention `transcribe_audio` (Whisper Large v3 Turbo) and turn it into structured decisions and action items.",
+      "arguments": [
+        {
+          "name": "audio_url",
+          "description": "Public https:// URL to WAV/MP3/M4A/OGG recording (<=12 MB).",
+          "required": true
+        },
+        {
+          "name": "language",
+          "description": "Optional ISO language code (e.g. en, es).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "image-variation-pipeline",
+      "title": "Consistent Image Reference Edit",
+      "description": "Edit an existing product or brand image consistently using `generate_image` with `reference_image_urls`, with optional `remove_background`.",
+      "arguments": [
+        {
+          "name": "image_url",
+          "description": "Source public https:// image URL or previous Spork signed result URL.",
+          "required": true
+        },
+        {
+          "name": "edit_instruction",
+          "description": "What to change while preserving subject consistency.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "estimate-workload",
+      "title": "Estimate Batch or Monthly Workload Cost",
+      "description": "Calculate exact credits, USD cost, and best prepaid pack for a one-time batch or recurring workload using `estimate_cost`.",
+      "arguments": [
+        {
+          "name": "workload",
+          "description": "Describe the workload (e.g. \"4000 product cutouts and 500 PDFs per month\").",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "name": "Spork Tool Pricing & Credit Packs",
+      "uri": "spork://pricing",
+      "description": "Live tool credit costs (1 credit = 1 standard call = $0.005) and credit packs (2K $10 / 11K $50 / 25K $100 / 150K $500; valid 12 months; monthly subscriptions from $9; 0 credits to read).",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "Spork Integration Guide & Gotchas",
+      "uri": "spork://guide",
+      "description": "Complete developer integration guide: official SDKs (TypeScript, Python, Go, PHP, Ruby, Rust) and CLI (@spork-run/cli), multipart file uploads, remove.bg drop-in migration, HMAC webhook verification, signed URL TTL, idempotency, and hard limits (0 credits to read).",
+      "mimeType": "text/markdown"
+    }
+  ],
+  "tools": [
+    {
+      "name": "get_balance",
+      "title": "Check credit balance",
+      "description": "Check spendable credits, tier (free vs paid), expiration date, and spend caps (0 credits; 1 credit = $0.005).\n\n<hints>\n- Prepaid credits last 12 months (+365d on top-up); free trials last 30 days.\n</hints>",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check credit balance",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "estimate_cost",
+      "title": "Estimate tool or workload cost",
+      "description": "Preview exact credits, USD, and best prepaid pack for 1 call, a batch (`quantity`), or a multi-tool workload (`items`) (0 credits).\n\n<hints>\n- Slugs: bg_remove, image_transform, html_to_pdf, screenshot, url_to_markdown, url_to_json, transcribe, image_generate.\n</hints>",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "description": "Tool slug (omit if items set).",
+            "type": "string",
+            "enum": [
+              "bg_remove",
+              "image_transform",
+              "html_to_pdf",
+              "screenshot",
+              "url_to_markdown",
+              "url_to_json",
+              "transcribe",
+              "image_generate"
+            ]
+          },
+          "quantity": {
+            "description": "Call count (def 1).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "items": {
+            "description": "Workload items (1-20).",
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "bg_remove",
+                    "image_transform",
+                    "html_to_pdf",
+                    "screenshot",
+                    "url_to_markdown",
+                    "url_to_json",
+                    "transcribe",
+                    "image_generate"
+                  ],
+                  "description": "Tool slug id."
+                },
+                "quantity": {
+                  "description": "Call count (def 1).",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000
+                },
+                "model": {
+                  "description": "FLUX.2 model.",
+                  "type": "string",
+                  "enum": [
+                    "klein-4b",
+                    "klein-9b",
+                    "dev"
+                  ]
+                },
+                "full_page": {
+                  "description": "Full-page flag.",
+                  "type": "boolean"
+                },
+                "duration_seconds": {
+                  "description": "Audio seconds.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 36000
+                },
+                "width": {
+                  "description": "Width in px.",
+                  "type": "integer",
+                  "minimum": 256,
+                  "maximum": 2048
+                },
+                "height": {
+                  "description": "Height in px.",
+                  "type": "integer",
+                  "minimum": 256,
+                  "maximum": 2048
+                },
+                "aspect_ratio": {
+                  "description": "FLUX.2 ratio.",
+                  "type": "string",
+                  "enum": [
+                    "1:1",
+                    "16:9",
+                    "9:16",
+                    "4:3",
+                    "3:4",
+                    "3:2",
+                    "2:3",
+                    "4:5",
+                    "5:4",
+                    "21:9"
+                  ]
+                },
+                "resolution": {
+                  "description": "standard or hd.",
+                  "type": "string",
+                  "enum": [
+                    "standard",
+                    "hd"
+                  ]
+                },
+                "transparent_background": {
+                  "description": "Cutout (+1 credit).",
+                  "type": "boolean"
+                },
+                "steps": {
+                  "description": "Dev steps 4-50.",
+                  "type": "integer",
+                  "minimum": 4,
+                  "maximum": 50
+                },
+                "reference_images": {
+                  "description": "Ref count 0-4.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                }
+              },
+              "required": [
+                "tool"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "model": {
+            "description": "FLUX.2 model.",
+            "type": "string",
+            "enum": [
+              "klein-4b",
+              "klein-9b",
+              "dev"
+            ]
+          },
+          "full_page": {
+            "description": "Full-page flag.",
+            "type": "boolean"
+          },
+          "duration_seconds": {
+            "description": "Audio seconds.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 36000
+          },
+          "width": {
+            "description": "Width in px.",
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 2048
+          },
+          "height": {
+            "description": "Height in px.",
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 2048
+          },
+          "aspect_ratio": {
+            "description": "FLUX.2 ratio.",
+            "type": "string",
+            "enum": [
+              "1:1",
+              "16:9",
+              "9:16",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "4:5",
+              "5:4",
+              "21:9"
+            ]
+          },
+          "resolution": {
+            "description": "standard or hd.",
+            "type": "string",
+            "enum": [
+              "standard",
+              "hd"
+            ]
+          },
+          "transparent_background": {
+            "description": "Cutout (+1 credit).",
+            "type": "boolean"
+          },
+          "steps": {
+            "description": "Dev steps 4-50.",
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 50
+          },
+          "reference_images": {
+            "description": "Ref count 0-4.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Estimate tool or workload cost",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "remove_background",
+      "title": "Remove image background",
+      "description": "Remove image background with BiRefNet (1 credit = $0.005; up to 20 MB, 12,000 px max side, 100 MP). Returns signed PNG/WebP URL and attaches cutout.\n\n<hints>\n- Accepts public https:// URLs or chained Spork signed URLs.\n- Reuse `idempotency_key` (8-128 chars) on retry to bill at most once.\n</hints>",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "image_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "Public or Spork signed image URL."
+          },
+          "format": {
+            "description": "png (def), webp, jpeg, auto.",
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/webp",
+              "image/jpeg",
+              "png",
+              "webp",
+              "jpeg",
+              "jpg",
+              "auto"
+            ]
+          },
+          "width": {
+            "description": "Width px (32-4096).",
+            "type": "integer",
+            "minimum": 32,
+            "maximum": 4096
+          },
+          "height": {
+            "description": "Height px (32-4096).",
+            "type": "integer",
+            "minimum": 32,
+            "maximum": 4096
+          },
+          "fit": {
+            "description": "Resize fit mode.",
+            "type": "string",
+            "enum": [
+              "scale-down",
+              "contain",
+              "cover"
+            ]
+          },
+          "quality": {
+            "description": "Quality 10-100.",
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 100
+          },
+          "bg_color": {
+            "description": "Hex (#FFF/#FFFFFF80) or color name.",
+            "type": "string",
+            "maxLength": 32
+          },
+          "bg_image_url": {
+            "description": "Background image URL.",
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          },
+          "crop": {
+            "description": "Trim empty border.",
+            "type": "boolean"
+          },
+          "crop_margin": {
+            "description": "Margin px (0-500) or % (0-50%).",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 500
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            ]
+          },
+          "size": {
+            "description": "Size preset (preview/hd/full).",
+            "type": "string",
+            "enum": [
+              "preview",
+              "small",
+              "regular",
+              "medium",
+              "hd",
+              "full",
+              "4k",
+              "50MP",
+              "auto"
+            ]
+          },
+          "channels": {
+            "description": "Output channels (rgba only).",
+            "type": "string",
+            "enum": [
+              "rgba"
+            ]
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "description": "8-128 char retry key to bill at most once."
+          }
+        },
+        "required": [
+          "image_url"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Remove image background",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "image_transform",
+      "title": "Transform, convert, upscale, or watermark image",
+      "description": "Resize, convert (PNG/JPEG/WebP/AVIF), rotate, blur, sharpen, AI-upscale, or watermark an image in one call (1 credit = $0.005; up to 20 MB, 12,000 px max side, 100 MP).\n\n<hints>\n- Accepts public https:// URLs or chained Spork signed URLs.\n- Reuse `idempotency_key` (8-128 chars) on retry to bill at most once.\n</hints>",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "image_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "Image URL."
+          },
+          "width": {
+            "description": "Width px (1-4096).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096
+          },
+          "height": {
+            "description": "Height px (1-4096).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096
+          },
+          "fit": {
+            "description": "Resize fit mode.",
+            "type": "string",
+            "enum": [
+              "scale-down",
+              "contain",
+              "cover",
+              "crop",
+              "pad",
+              "scale-up"
+            ]
+          },
+          "format": {
+            "description": "Output format: png, jpeg, webp, avif.",
+            "type": "string",
+            "enum": [
+              "png",
+              "jpeg",
+              "webp",
+              "avif"
+            ]
+          },
+          "quality": {
+            "description": "Quality 1-100.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "background": {
+            "description": "Hex (#FFF/#FFFFFF80) or color name.",
+            "type": "string",
+            "maxLength": 32
+          },
+          "rotate": {
+            "description": "Rotate degrees (0, 90, 180, 270).",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 270
+          },
+          "blur": {
+            "description": "Blur radius (0-250).",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 250
+          },
+          "sharpen": {
+            "description": "Sharpen strength (0-10).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "upscale": {
+            "description": "AI upscale (2x default if no size).",
+            "type": "boolean"
+          },
+          "watermark_url": {
+            "description": "Watermark image URL.",
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          },
+          "watermark_position": {
+            "description": "Watermark corner, center, or tile.",
+            "type": "string",
+            "enum": [
+              "top-left",
+              "top-right",
+              "bottom-left",
+              "bottom-right",
+              "center",
+              "tile"
+            ]
+          },
+          "watermark_opacity": {
+            "description": "Watermark opacity (0.05-1).",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1
+          },
+          "watermark_width": {
+            "description": "Watermark width px.",
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 2048
+          },
+          "watermark_padding": {
+            "description": "Watermark edge offset px (def 16).",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "description": "8-128 char retry key to bill at most once."
+          }
+        },
+        "required": [
+          "image_url"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Transform, convert, upscale, or watermark image",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "html_to_pdf",
+      "title": "Render HTML or URL to PDF",
+      "description": "Render HTML or a public URL to PDF (1 credit = $0.005). Returns a 24h signed download URL.\n\n<hints>\n- Pass either `url` or `html`, never both.\n- Reuse `idempotency_key` (8-128 chars) on retry to bill at most once.\n</hints>",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "description": "Public URL (exclusive with html).",
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          },
+          "html": {
+            "description": "Raw HTML (exclusive with url).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000000
+          },
+          "format": {
+            "description": "Page size: a4 (default), letter, legal, tabloid, a0-a6.",
+            "type": "string"
+          },
+          "landscape": {
+            "description": "Landscape mode (def false).",
+            "type": "boolean"
+          },
+          "print_background": {
+            "description": "CSS backgrounds (def true).",
+            "type": "boolean"
+          },
+          "wait_until": {
+            "description": "Load wait (def networkidle2).",
+            "type": "string",
+            "enum": [
+              "load",
+              "domcontentloaded",
+              "networkidle0",
+              "networkidle2"
+            ]
+          },
+          "block_banners": {
+            "description": "Hide cookie banners (def false).",
+            "type": "boolean"
+          },
+          "margin": {
+            "description": "Margins, e.g. {\"top\":\"20mm\"}.",
+            "type": "object",
+            "properties": {
+              "top": {
+                "type": "string",
+                "pattern": "^\\d{1,4}(?:\\.\\d{1,2})?(?:px|in|cm|mm)$"
+              },
+              "right": {
+                "type": "string",
+                "pattern": "^\\d{1,4}(?:\\.\\d{1,2})?(?:px|in|cm|mm)$"
+              },
+              "bottom": {
+                "type": "string",
+                "pattern": "^\\d{1,4}(?:\\.\\d{1,2})?(?:px|in|cm|mm)$"
+              },
+              "left": {
+                "type": "string",
+                "pattern": "^\\d{1,4}(?:\\.\\d{1,2})?(?:px|in|cm|mm)$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "scale": {
+            "description": "Render scale 0.1-2 (def 1).",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 2
+          },
+          "page_ranges": {
+            "description": "Pages to keep, e.g. \"1-3, 5\".",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "width": {
+            "description": "Custom page width (with height; overrides format).",
+            "type": "string",
+            "pattern": "^\\d{1,4}(?:\\.\\d{1,2})?(?:px|in|cm|mm)$"
+          },
+          "height": {
+            "description": "Custom page height (with width).",
+            "type": "string",
+            "pattern": "^\\d{1,4}(?:\\.\\d{1,2})?(?:px|in|cm|mm)$"
+          },
+          "header_html": {
+            "description": "Header HTML per page (set font-size).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "footer_html": {
+            "description": "Footer HTML per page; classes pageNumber, totalPages.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "prefer_css_page_size": {
+            "description": "Use the page size from CSS @page (def false).",
+            "type": "boolean"
+          },
+          "media": {
+            "description": "CSS media to render with (def print).",
+            "type": "string",
+            "enum": [
+              "screen",
+              "print"
+            ]
+          },
+          "wait_for_selector": {
+            "description": "Wait for this CSS selector.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "delay_ms": {
+            "description": "Extra wait ms (max 10000).",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "timeout_ms": {
+            "description": "Navigation timeout ms (def 30000).",
+            "type": "integer",
+            "minimum": 5000,
+            "maximum": 35000
+          },
+          "headers": {
+            "description": "Request headers (url only), e.g. Authorization.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,64}$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          "cookies": {
+            "description": "Cookies to set first (url only).",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "domain": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "secure": {
+                  "type": "boolean"
+                },
+                "http_only": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "basic_auth": {
+            "description": "HTTP basic auth for the page, url only.",
+            "type": "object",
+            "properties": {
+              "username": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "password": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "username",
+              "password"
+            ],
+            "additionalProperties": false
+          },
+          "user_agent": {
+            "description": "Override the browser user agent.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "hide_selectors": {
+            "description": "CSS selectors to hide.",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "css": {
+            "description": "Extra CSS to inject (no @import).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "block_ads": {
+            "description": "Block ads and trackers.",
+            "type": "boolean"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "description": "8-128 char retry key to bill at most once."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Render HTML or URL to PDF",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "screenshot_website",
+      "title": "Capture website screenshot",
+      "description": "Screenshot a public URL or HTML snippet (1 credit = $0.005 viewport or full_page). Returns signed URL and attaches image.\n\n<hints>\n- Pass either `url` or `html`, never both.\n- Reuse `idempotency_key` (8-128 chars) on retry to bill at most once.\n</hints>",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "description": "Public URL (exclusive with html).",
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          },
+          "html": {
+            "description": "Raw HTML (exclusive with url).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000000
+          },
+          "full_page": {
+            "description": "Full scrollable page (def false).",
+            "type": "boolean"
+          },
+          "viewport_preset": {
+            "description": "Viewport preset: desktop (1440x900 @1x), tablet (768x1024 @2x), or mobile (390x844 @2x). Overridden by explicit width/height.",
+            "type": "string",
+            "enum": [
+              "desktop",
+              "tablet",
+              "mobile"
+            ]
+          },
+          "width": {
+            "description": "Viewport width px (def 1280).",
+            "type": "integer",
+            "minimum": 320,
+            "maximum": 2560
+          },
+          "height": {
+            "description": "Viewport height px (def 800).",
+            "type": "integer",
+            "minimum": 240,
+            "maximum": 2560
+          },
+          "device_scale_factor": {
+            "description": "Scale 1 (def) or 2 (Retina).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "omit_background": {
+            "description": "Transparent PNG/WebP (def false).",
+            "type": "boolean"
+          },
+          "block_banners": {
+            "description": "Hide cookie banners (def true).",
+            "type": "boolean"
+          },
+          "wait_until": {
+            "description": "Load wait (def networkidle2).",
+            "type": "string",
+            "enum": [
+              "load",
+              "domcontentloaded",
+              "networkidle0",
+              "networkidle2"
+            ]
+          },
+          "quality": {
+            "description": "Quality 10-100 (jpeg/webp).",
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 100
+          },
+          "type": {
+            "description": "Image format (def png).",
+            "type": "string",
+            "enum": [
+              "png",
+              "jpeg",
+              "webp"
+            ]
+          },
+          "selector": {
+            "description": "Capture only this CSS selector.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "clip": {
+            "description": "Capture only this rectangle of the page, px.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ],
+            "additionalProperties": false
+          },
+          "scroll_page": {
+            "description": "Scroll to the bottom first to trigger lazy-loaded content.",
+            "type": "boolean"
+          },
+          "media": {
+            "description": "CSS media to render with (def screen).",
+            "type": "string",
+            "enum": [
+              "screen",
+              "print"
+            ]
+          },
+          "wait_for_selector": {
+            "description": "Wait for this CSS selector.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "delay_ms": {
+            "description": "Extra wait ms (max 10000).",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "timeout_ms": {
+            "description": "Navigation timeout ms (def 30000).",
+            "type": "integer",
+            "minimum": 5000,
+            "maximum": 35000
+          },
+          "headers": {
+            "description": "Request headers (url only), e.g. Authorization.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,64}$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          "cookies": {
+            "description": "Cookies to set first (url only).",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "domain": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "secure": {
+                  "type": "boolean"
+                },
+                "http_only": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "basic_auth": {
+            "description": "HTTP basic auth for the page, url only.",
+            "type": "object",
+            "properties": {
+              "username": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "password": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "username",
+              "password"
+            ],
+            "additionalProperties": false
+          },
+          "user_agent": {
+            "description": "Override the browser user agent.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "hide_selectors": {
+            "description": "CSS selectors to hide.",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "css": {
+            "description": "Extra CSS to inject (no @import).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "block_ads": {
+            "description": "Block ads and trackers.",
+            "type": "boolean"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "description": "8-128 char retry key to bill at most once."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Capture website screenshot",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "url_to_markdown",
+      "title": "Extract webpage Markdown",
+      "description": "Extract clean Markdown from a JS-rendered public webpage or document (1 credit = $0.005). Returns Markdown inline plus signed URL.\n\n<hints>\n- Use `url_to_json` (5 credits) if you need typed JSON Schema fields.\n- Failures and anti-bot blocks auto-refund (0 credits).\n</hints>",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "Public webpage or document URL (PDF, DOCX, XLSX, XLS, ODS, ODT, CSV up to 15 MB)."
+          },
+          "source": {
+            "description": "auto (def): document if the URL ends in a document extension, else page. Set document for file URLs without an extension.",
+            "type": "string",
+            "enum": [
+              "auto",
+              "page",
+              "document"
+            ]
+          },
+          "only_main_content": {
+            "description": "Hide page chrome (nav, aside, top-level header/footer) before converting to Markdown. Merges with hide_selectors.",
+            "type": "boolean"
+          },
+          "wait_for_selector": {
+            "description": "Wait for this CSS selector.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "delay_ms": {
+            "description": "Extra wait ms (max 10000).",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "timeout_ms": {
+            "description": "Navigation timeout ms (def 30000).",
+            "type": "integer",
+            "minimum": 5000,
+            "maximum": 35000
+          },
+          "headers": {
+            "description": "Request headers (url only), e.g. Authorization.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,64}$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          "cookies": {
+            "description": "Cookies to set first (url only).",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "domain": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "secure": {
+                  "type": "boolean"
+                },
+                "http_only": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "basic_auth": {
+            "description": "HTTP basic auth for the page, url only.",
+            "type": "object",
+            "properties": {
+              "username": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "password": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "username",
+              "password"
+            ],
+            "additionalProperties": false
+          },
+          "user_agent": {
+            "description": "Override the browser user agent.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "hide_selectors": {
+            "description": "CSS selectors to hide.",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "css": {
+            "description": "Extra CSS to inject (no @import).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "block_ads": {
+            "description": "Block ads and trackers.",
+            "type": "boolean"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "description": "8-128 char retry key to bill at most once."
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Extract webpage Markdown",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "transcribe_audio",
+      "title": "Transcribe audio (Zero Retention)",
+      "description": "Transcribe or translate audio URL (WAV/MP3/M4A/OGG, <=12 MB) with zero-retention Whisper Large v3 Turbo (1 credit/min = $0.005/min, or $0.30/hr). Returns text, duration, and language.\n\n<hints>\n- Zero data retention and zero model training.\n- Failures and anti-bot blocks auto-refund (0 credits).\n</hints>",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "audio_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "Public http(s) URL to the audio file (<=12 MB)."
+          },
+          "language": {
+            "description": "ISO language code (auto if omitted).",
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Za-z]{2,4})?$"
+          },
+          "task": {
+            "description": "transcribe (def) or translate.",
+            "type": "string",
+            "enum": [
+              "transcribe",
+              "translate"
+            ]
+          },
+          "vad_filter": {
+            "description": "Filter silence before transcription.",
+            "type": "boolean"
+          },
+          "timestamps": {
+            "description": "Timestamps: none (def), segment, or word.",
+            "type": "string",
+            "enum": [
+              "none",
+              "segment",
+              "word"
+            ]
+          },
+          "response_format": {
+            "description": "Output: json (def), text, srt, or vtt.",
+            "type": "string",
+            "enum": [
+              "json",
+              "text",
+              "srt",
+              "vtt"
+            ]
+          },
+          "prompt": {
+            "description": "Vocabulary/context hint (initial_prompt).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "prefix": {
+            "description": "Leading text prefix hint.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "timestamp_offset_seconds": {
+            "description": "Optional seconds offset added to segments, words, SRT, and VTT timestamps (for stitching chunked audio).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "description": "8-128 char retry key to bill at most once."
+          }
+        },
+        "required": [
+          "audio_url"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Transcribe audio (Zero Retention)",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "generate_image",
+      "title": "Generate or edit image (FLUX.2)",
+      "description": "Generate or edit an image with FLUX.2 (klein-4b: 2 credits = $0.010, klein-9b: 10 credits = $0.050, dev: 20 credits = $0.100).\n\n<hints>\n- Use `aspect_ratio` (e.g. \"16:9\", \"4:5\"), `transparent_background: true` (+1 credit), or `reference_image_urls` cited as \"image 0\"..\"image 3\".\n- Reuse `idempotency_key` (8-128 chars) on retry to bill at most once.\n</hints>",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "Subject-first positive prompt (quote rendered text; cite reference_image_urls as \"image 0\"..\"image 3\")."
+          },
+          "model": {
+            "description": "klein-4b (2 credits, def fast), klein-9b (10 credits, studio), dev (20 credits, detail/steps).",
+            "type": "string",
+            "enum": [
+              "klein-4b",
+              "klein-9b",
+              "dev"
+            ]
+          },
+          "aspect_ratio": {
+            "description": "Aspect ratio preset (overridden by width/height).",
+            "type": "string",
+            "enum": [
+              "1:1",
+              "16:9",
+              "9:16",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "4:5",
+              "5:4",
+              "21:9"
+            ]
+          },
+          "resolution": {
+            "description": "standard (def, base rate) or hd (larger).",
+            "type": "string",
+            "enum": [
+              "standard",
+              "hd"
+            ]
+          },
+          "width": {
+            "description": "Width px (64-step, def 1024).",
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 2048
+          },
+          "height": {
+            "description": "Height px (64-step, def 1024).",
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 2048
+          },
+          "transparent_background": {
+            "description": "Return transparent PNG cutout in 1 call (+1 credit).",
+            "type": "boolean"
+          },
+          "steps": {
+            "description": "Steps 4-50 (dev only, def 20).",
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 50
+          },
+          "seed": {
+            "description": "RNG seed (echoed in response for edits).",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "reference_image_urls": {
+            "description": "Up to 4 ref URLs (<=1024px); cite as \"image 0\"..\"image 3\".",
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048,
+              "format": "uri"
+            }
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "description": "8-128 char retry key to bill at most once."
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Generate or edit image (FLUX.2)",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    }
+  ],
+  "version": "0.8.0",
+  "tags": [
+    "mcp",
+    "screenshots",
+    "pdf",
+    "markdown",
+    "json",
+    "images",
+    "whisper",
+    "flux"
+  ]
+}
