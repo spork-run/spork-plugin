@@ -1,5 +1,7 @@
 # Spork Plugin, Skill & Remote MCP Bundle
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-spork-run-spork-plugin-b34c99e8/badge.svg)](https://www.tensorblock.co/mcp/servers/github-spork-run-spork-plugin-b34c99e8)
+
 One hosted MCP server and agent skill giving AI coding assistants and chat agents 8 everyday web and media tools behind one credit wallet (`$0.005` per standard call, 100 free trial credits on signup, no card required, 0 credits charged on failures):
 
 - **Website Screenshot** (`screenshot_website`) — desktop, mobile, full-page, element selector, ad/banner blocking
