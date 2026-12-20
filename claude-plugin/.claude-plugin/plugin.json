@@ -3,6 +3,21 @@
   "displayName": "Spork",
   "version": "1.0.0",
   "description": "More tools than you can shake a fork or spoon at: screenshots, URL to Markdown, structured JSON extraction, HTML to PDF, background removal, image transforms, and zero-retention audio transcription.",
+  "icon": ".claude-plugin/icon.png",
+  "homepage": "https://spork.run",
+  "repository": "https://github.com/spork-run/spork-plugin",
+  "privacyPolicyUrl": "https://spork.run/legal/privacy",
+  "keywords": [
+    "mcp",
+    "screenshots",
+    "pdf",
+    "markdown",
+    "json",
+    "background-removal",
+    "image-transform",
+    "transcription",
+    "whisper"
+  ],
   "author": {
     "name": "Family Media LLC",
     "url": "https://spork.run"
