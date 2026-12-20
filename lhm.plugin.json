@@ -4,7 +4,7 @@
   "cloudEndpoint": "https://mcp.spork.run/mcp",
   "description": "More tools than you can shake a fork or spoon at.",
   "homepage": "https://spork.run",
-  "identifier": "spork",
+  "identifier": "spork-run-spork-plugin",
   "name": "Spork",
   "prompts": [
     {
