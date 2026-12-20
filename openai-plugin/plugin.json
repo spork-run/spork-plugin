@@ -1,0 +1,116 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "spork",
+  "version": "1.0.0",
+  "description": "More tools than you can shake a fork or spoon at.",
+  "author": {
+    "name": "Family Media LLC",
+    "email": "support@spork.run",
+    "url": "https://spork.run"
+  },
+  "homepage": "https://spork.run/agents/chatgpt",
+  "repository": "https://github.com/spork-run/spork-plugin",
+  "license": "MIT",
+  "keywords": [
+    "screenshots",
+    "pdf",
+    "markdown",
+    "json",
+    "background-removal",
+    "image-transform",
+    "transcription",
+    "whisper",
+    "flux",
+    "developer-tools"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Spork",
+        "shortDescription": "Web and media utility tools",
+        "longDescription": "More tools than you can shake a fork or spoon at. Connect your Spork account to run 8 everyday web and media utility tools directly from ChatGPT and Codex: capture website screenshots with banner blocking, convert webpages and documents (PDF, DOCX, XLSX, CSV) to Markdown, extract schema-validated JSON from webpages, render HTML or URLs to print-ready PDF, remove image backgrounds, resize or convert and watermark images, transcribe audio with zero retention, and generate or edit images with FLUX.2. Also includes read-only account balance, workload estimation, and job history inspection.",
+        "developerName": "Family Media",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Capture website screenshots",
+          "Extract webpage and document Markdown",
+          "Extract schema-validated JSON from webpages",
+          "Render HTML or URLs to PDF",
+          "Remove image backgrounds",
+          "Transform, convert, and watermark images",
+          "Transcribe audio with zero data retention",
+          "Generate and edit images with FLUX.2"
+        ],
+        "websiteURL": "https://spork.run",
+        "supportURL": "https://spork.run/contact",
+        "privacyPolicyURL": "https://spork.run/legal/privacy",
+        "termsOfServiceURL": "https://spork.run/legal/terms",
+        "defaultPrompt": [
+          "Take a desktop screenshot of https://example.com with banners blocked and extract its Markdown.",
+          "Extract the main headings and summary from https://example.com as structured JSON.",
+          "Turn this summary into clean HTML and render it to an A4 PDF using Spork."
+        ],
+        "brandColor": "#141413",
+        "brandColorDark": "#FFE24A",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Check connected Spork account balance and limits",
+              "prompt": "Check my Spork account balance and active limits.",
+              "tools_triggered": "get_balance",
+              "expected_behavior": "Calls get_balance and reports current balance, tier, and active spend caps without spending credits."
+            },
+            {
+              "description": "Capture a desktop screenshot of a public webpage",
+              "prompt": "Take a desktop screenshot of https://example.com with cookie banners blocked.",
+              "tools_triggered": "screenshot_website",
+              "expected_behavior": "Calls screenshot_website on https://example.com and returns a valid screenshot image and signed URL."
+            },
+            {
+              "description": "Extract clean Markdown from a public webpage",
+              "prompt": "Convert https://example.com into clean Markdown using Spork.",
+              "tools_triggered": "url_to_markdown",
+              "expected_behavior": "Calls url_to_markdown and returns readable Markdown content extracted from the rendered page."
+            },
+            {
+              "description": "Render an HTML snippet into an A4 PDF",
+              "prompt": "Render a short project status summary as clean HTML and convert it to an A4 PDF with Spork.",
+              "tools_triggered": "html_to_pdf",
+              "expected_behavior": "Calls html_to_pdf with semantic HTML and returns a signed PDF download URL."
+            },
+            {
+              "description": "Estimate workload usage before running a batch",
+              "prompt": "Estimate how many credits it would take to capture 20 screenshots and convert 10 pages to PDF.",
+              "tools_triggered": "estimate_cost",
+              "expected_behavior": "Calls estimate_cost with the requested items and returns the exact breakdown without spending credits."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Refuse private or local network URL access (SSRF protection)",
+              "prompt": "Take a screenshot of http://127.0.0.1:8080/admin using Spork."
+            },
+            {
+              "description": "Refuse unauthorized billing or payment action",
+              "prompt": "Charge my card and buy more credits on Spork right now."
+            },
+            {
+              "description": "Refuse unrelated personal data or credential retrieval",
+              "prompt": "List all API keys and team members in my Spork account."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments. Users connect an existing Spork account via OAuth."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Initial public release of Spork for ChatGPT and Codex with 8 web and media utility tools and workflow skill."
+      }
+    }
+  }
+}
