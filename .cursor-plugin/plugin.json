@@ -1,0 +1,27 @@
+{
+  "name": "spork",
+  "displayName": "Spork",
+  "version": "1.0.0",
+  "description": "More tools than you can shake a fork or spoon at.",
+  "author": {
+    "name": "Family Media LLC",
+    "email": "support@spork.run",
+    "url": "https://spork.run"
+  },
+  "homepage": "https://spork.run/mcp",
+  "repository": "https://github.com/spork-run/spork-plugin",
+  "license": "MIT",
+  "logo": "assets/spork-icon-512.png",
+  "keywords": [
+    "spork",
+    "screenshots",
+    "pdf",
+    "markdown",
+    "json",
+    "background-removal",
+    "image-transform",
+    "transcription",
+    "image-generation",
+    "mcp"
+  ]
+}
