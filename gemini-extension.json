@@ -1,0 +1,12 @@
+{
+  "name": "spork",
+  "version": "1.0.0",
+  "description": "Connect Gemini CLI to Spork's hosted MCP server for screenshots, URL to Markdown/JSON, HTML to PDF, background removal, image transforms, Whisper audio transcription, and FLUX.2 image generation.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "spork": {
+      "description": "Spork hosted remote MCP server (8 web and media utility tools with OAuth 2.1 and per-agent spend caps)",
+      "httpUrl": "https://mcp.spork.run/mcp"
+    }
+  }
+}
