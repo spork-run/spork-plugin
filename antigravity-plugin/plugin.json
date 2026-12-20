@@ -1,0 +1,18 @@
+{
+  "name": "spork",
+  "displayName": "Spork",
+  "version": "1.0.0",
+  "description": "More tools than you can shake a fork or spoon at. Hosted MCP server and skill for screenshots, URL to Markdown/JSON, HTML to PDF, background removal, image transforms, Whisper audio transcription, and FLUX.2 image generation.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Take a desktop screenshot of https://example.com with cookie banners blocked and extract its Markdown",
+    "Estimate the Spork credit cost to remove backgrounds from 500 product photos and render 50 PDFs",
+    "Extract pricing plans and features from a webpage into structured JSON using Spork"
+  ],
+  "author": {
+    "name": "Family Media LLC",
+    "url": "https://spork.run"
+  },
+  "homepage": "https://spork.run/agents/antigravity",
+  "repository": "https://github.com/spork-run/spork-plugin"
+}

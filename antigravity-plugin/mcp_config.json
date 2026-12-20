@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "spork": {
+      "serverUrl": "https://mcp.spork.run/mcp"
+    }
+  }
+}
