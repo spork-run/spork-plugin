@@ -1,0 +1,35 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "spork",
+  "version": "1.0.0",
+  "description": "More tools than you can shake a fork or spoon at.",
+  "author": {
+    "name": "Family Media LLC",
+    "email": "support@spork.run",
+    "url": "https://spork.run"
+  },
+  "homepage": "https://spork.run/agents/hermes",
+  "repository": "https://github.com/spork-run/spork-plugin",
+  "license": "MIT",
+  "keywords": [
+    "spork",
+    "screenshots",
+    "pdf",
+    "markdown",
+    "json",
+    "background-removal",
+    "image-transform",
+    "transcription",
+    "image-generation",
+    "mcp"
+  ],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "servers": {
+        "spork": {
+          "trust": "untrusted"
+        }
+      }
+    }
+  }
+}
