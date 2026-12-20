@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "spork",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "More tools than you can shake a fork or spoon at.",
   "author": {
     "name": "Family Media LLC",
@@ -19,8 +19,7 @@
     "background-removal",
     "image-transform",
     "transcription",
-    "whisper",
-    "flux",
+    "image-generation",
     "developer-tools"
   ],
   "extensions": {
@@ -28,7 +27,7 @@
       "interface": {
         "displayName": "Spork",
         "shortDescription": "Web and media utility tools",
-        "longDescription": "More tools than you can shake a fork or spoon at. Connect your Spork account to run 8 everyday web and media utility tools directly from ChatGPT and Codex: capture website screenshots with banner blocking, convert webpages and documents (PDF, DOCX, XLSX, CSV) to Markdown, extract schema-validated JSON from webpages, render HTML or URLs to print-ready PDF, remove image backgrounds, resize or convert and watermark images, transcribe audio with zero retention, and generate or edit images with FLUX.2. Also includes read-only account balance, workload estimation, and job history inspection.",
+        "longDescription": "More tools than you can shake a fork or spoon at. Connect your Spork account to run 8 everyday web and media utility tools: capture website screenshots with banner blocking, convert webpages and documents (PDF, DOCX, XLSX, CSV) to Markdown, extract schema-validated JSON from webpages, render HTML or URLs to print-ready PDF, remove image backgrounds, resize or convert and watermark images, transcribe audio with zero retention, and generate or edit images. Also includes read-only account balance, workload estimation, and job history inspection.",
         "developerName": "Family Media",
         "category": "Developer Tools",
         "capabilities": [
@@ -39,7 +38,7 @@
           "Remove image backgrounds",
           "Transform, convert, and watermark images",
           "Transcribe audio with zero data retention",
-          "Generate and edit images with FLUX.2"
+          "Generate and edit images"
         ],
         "websiteURL": "https://spork.run",
         "supportURL": "https://spork.run/contact",
@@ -104,12 +103,13 @@
             }
           ]
         },
+        "demo_recording_url": "https://spork.run/demos/spork-mcp-walkthrough.mp4",
         "commerce": false,
         "commerce_description": "This plugin does not sell products or process payments. Users connect an existing Spork account via OAuth."
       },
       "publication": {
         "countries": [],
-        "release_notes": "Initial public release of Spork for ChatGPT and Codex with 8 web and media utility tools and workflow skill."
+        "release_notes": "Initial public release of Spork with 8 web and media utility tools and workflow skill."
       }
     }
   }
