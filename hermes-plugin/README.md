@@ -19,7 +19,7 @@ Spork connects Hermes Agent to 8 everyday web and media utility tools over one h
 Spork (`https://spork.run`, operated by Family Media LLC) is a paid third-party utility API service:
 
 - Hermes connects to `https://mcp.spork.run/mcp` and sends tool requests to Spork's hosted Cloudflare Workers backend.
-- New accounts receive 100 free trial credits (no card required); additional credits are pay-as-you-go from $0.005/credit. Tool errors and anti-bot blocks are refunded automatically (0 credits charged).
+- New accounts receive 1,000 free trial credits (no card required); additional credits are pay-as-you-go from $0.005/credit. Tool errors and anti-bot blocks are refunded automatically (0 credits charged).
 - Read-only tools (`get_balance`, `estimate_cost`, `list_jobs`, `get_job`) are free (0 credits).
 - This plugin marks the `spork` server `trust: untrusted` in `plugin.json` so Hermes prompts for approval before credit-spending tool calls and blocks them in unattended runs unless explicitly permitted.
 

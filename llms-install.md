@@ -26,7 +26,7 @@ Add the following entry under `mcpServers` in Cline's MCP settings file (`cline_
 }
 ```
 
-When Cline connects, it opens `https://spork.run/oauth/consent` where you can sign in (100 free trial credits, no card required), choose allowed tools, and set per-call or daily credit caps.
+When Cline connects, it opens `https://spork.run/oauth/consent` where you can sign in (1,000 free trial credits, no card required), choose allowed tools, and set per-call or daily credit caps.
 
 ### Option B (Scoped API Key)
 

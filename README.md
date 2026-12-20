@@ -1,6 +1,6 @@
 # Spork Plugin, Skill & Remote MCP Bundle
 
-One hosted MCP server and agent skill giving AI coding assistants and chat agents 8 everyday web and media tools behind one credit wallet (`$0.005` per standard call, 100 free trial credits on signup, no card required, 0 credits charged on failures):
+One hosted MCP server and agent skill giving AI coding assistants and chat agents 8 everyday web and media tools behind one credit wallet (`$0.005` per standard call, 1,000 free trial credits on signup, no card required, 0 credits charged on failures):
 
 - **Website Screenshot** (`screenshot_website`) — desktop, mobile, full-page, element selector, ad/banner blocking
 - **URL & Document to Markdown** (`url_to_markdown`) — JS-rendered webpages plus PDF/DOCX/XLSX/CSV

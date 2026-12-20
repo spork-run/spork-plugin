@@ -1,6 +1,6 @@
 # Spork Extension for Gemini CLI
 
-This extension connects Gemini CLI to Spork's hosted remote MCP server (`https://mcp.spork.run/mcp`), giving you 8 web and media utility tools sharing one credit wallet (`$0.005` per standard call, 100 free credits on signup, 0 credits on failures):
+This extension connects Gemini CLI to Spork's hosted remote MCP server (`https://mcp.spork.run/mcp`), giving you 8 web and media utility tools sharing one credit wallet (`$0.005` per standard call, 1,000 free credits on signup, 0 credits on failures):
 
 - `screenshot_website` — Desktop, mobile, full-page, or CSS selector webpage screenshots with banner/ad blocking
 - `url_to_markdown` — JS-rendered webpage and PDF/DOCX/XLSX/CSV extraction to clean Markdown

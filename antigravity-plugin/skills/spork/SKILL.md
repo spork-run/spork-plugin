@@ -6,7 +6,7 @@ maintainer: Spork
 
 # Spork API Integration Guide & Gotchas
 
-Spork gives you 8 web and media utility tools sharing one credit wallet (**1 credit = 1 standard call = $0.005**). Start with 100 free trial credits across all 8 tools (no card), or try immediately without an account (10 free credits/week). Failures and anti-bot challenges are automatically refunded.
+Spork gives you 8 web and media utility tools sharing one credit wallet (**1 credit = 1 standard call = $0.005**). Start with 1,000 free trial credits across all 8 tools (no card), or try immediately without an account (10 free credits/week). Failures and anti-bot challenges are automatically refunded.
 
 Keep the user's original request throughout. Do not ask them to restate a goal they have already given.
 
@@ -28,7 +28,7 @@ Pick the first route that fits this environment and request. Once one works, sto
 Add the zero-auth remote MCP server `https://mcp.spork.run/try` (Streamable HTTP) or call `POST https://api.spork.run/v1/try/*` directly (covers 7 tools: screenshots, Markdown, PDF, background removal, image transforms, Whisper audio up to 2 MB, and FLUX.2 `klein-4b`).
 
 **Option B — Hosted chat assistants (Claude, ChatGPT, Perplexity, Grok, etc.):**
-Ask the user to add a remote MCP connector pointing to `https://mcp.spork.run/mcp`, sign in via OAuth 2.1 (100 free trial credits, per-call and daily credit caps), and wait until Spork's tools appear in this session. Full per-agent guides: `https://spork.run/agents`.
+Ask the user to add a remote MCP connector pointing to `https://mcp.spork.run/mcp`, sign in via OAuth 2.1 (1,000 free trial credits, per-call and daily credit caps), and wait until Spork's tools appear in this session. Full per-agent guides: `https://spork.run/agents`.
 
 **Option C — Local coding & autonomous agents (Streamable HTTP MCP):**
 Add `https://mcp.spork.run/mcp` (full account via OAuth 2.1 or scoped `spork_live_*` Bearer key) or `https://mcp.spork.run/try` (no-account sandbox). Nothing installs locally.
@@ -103,7 +103,7 @@ Carry out the user's original request using Spork's tools under the account's sp
 | **Scale** (`scale`) | $449 | 150,000 | $0.0030 | 40 (16 browser) · 1,000 RPM |
 
 - **No account:** 10 free credits/week via `https://mcp.spork.run/try` or `POST https://api.spork.run/v1/try/*` (7 tools: `bg_remove`, `image_transform`, `html_to_pdf`, `screenshot` viewport, `url_to_markdown`, `transcribe`, and `image_generate` `klein-4b` at 2 cr). Sandbox limits are stricter than authenticated calls: **2 MB audio** (inline JSON only), **5 MB images**, **256 KB HTML**, **`klein-4b` up to 1024x1024**, 15-min URLs, 20s timeout (30s for FLUX.2), and no datacenter IPs.
-- **Free trial account:** 100 free credits (30-day expiry, no card; all 8 tools with full 12 MB audio / 20 MB image / 2 MB HTML limits, FLUX.2 `klein-4b`/`klein-9b`/`dev`, reference images, and `/v1/extract`).
+- **Free trial account:** 1,000 free credits (30-day expiry, no card; all 8 tools with full 12 MB audio / 20 MB image / 2 MB HTML limits, FLUX.2 `klein-4b`/`klein-9b`/`dev`, reference images, and `/v1/extract`).
 
 ## 2. Official SDKs, CLI & Quickstart Snippets
 
