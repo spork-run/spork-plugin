@@ -1,4 +1,4 @@
-﻿---
+---
 name: spork-run
 description: "Connect your AI agent to Spork MCP (https://mcp.spork.run/mcp or zero-auth /try sandbox) or integrate Spork's 8 web & media APIs (background removal, image transform, HTML/URL to PDF, website screenshots, webpage/document Markdown, structured JSON extraction, zero-retention Whisper transcription, and FLUX.2 image generation) via official SDKs, CLI, REST, or webhooks."
 maintainer: Spork
@@ -102,12 +102,12 @@ Carry out the user's original request using Spork's tools under the account's sp
 | **Growth** (`growth`) | $90 | 25,000 | $0.0036 | 25 (12 browser) · 600 RPM |
 | **Scale** (`scale`) | $449 | 150,000 | $0.0030 | 40 (16 browser) · 1,000 RPM |
 
-- **No account:** 10 free credits/week via `https://mcp.spork.run/try` or `POST https://api.spork.run/v1/try/*` (7 tools: `bg_remove`, `image_transform`, `html_to_pdf`, `screenshot` viewport, `url_to_markdown`, `transcribe`, and `image_generate` `klein-4b` at 2 cr). Sandbox limits are stricter than authenticated calls: **2 MB audio** (inline JSON only), **5 MB images**, **256 KB HTML**, **`klein-4b` up to 1024x1024**, 15-min URLs, 20s timeout (30s for FLUX.2), and no datacenter IPs.
+- **No account:** 10 free credits/week via `https://mcp.spork.run/try` or `POST https://api.spork.run/v1/try/*` (7 tools: `bg_remove`, `image_transform`, `html_to_pdf`, `screenshot` viewport, `url_to_markdown`, `transcribe`, and `image_generate` `klein-4b` at 2 cr). Sandbox limits are stricter than authenticated calls: **2 MB audio** (inline JSON only), **5 MB images**, **256 KB HTML**, **`klein-4b` up to 1024x1024**, 15-min URLs, 20s timeout (30s for FLUX.2). Cloud/datacenter IPs share a separate daily pool.
 - **Free trial account:** 1,000 free credits (30-day expiry, no card; all 8 tools with full 12 MB audio / 20 MB image / 2 MB HTML limits, FLUX.2 `klein-4b`/`klein-9b`/`dev`, reference images, and `/v1/extract`).
 
 ## 2. Official SDKs, CLI & Quickstart Snippets
 
-All 6 official SDKs share the same design: typed OpenAPI-synced models/constants, `SPORK_API_KEY` env fallback (or explicit `apiKey` / `api_key` for Cloudflare Workers / edge runtimes), safe `429`/`502`/`503`/`504` retries on `GET` or idempotent calls, `SporkApiError` properties (`isRetryable`, `isRateLimited`, `isInsufficientCredits`, `retryAfterSeconds`, `status`, `code`, `requestId` in TS; snake_case in Python/Rust), binary helpers (`*Binary` returning `BinaryResult` with `.bytes` in TS or `.data` in Python), multipart file upload helpers (`removeBackgroundFile*`, `imageTransformFile*`, `transcribeFile*`), raw SRT/VTT captions (`transcribeRaw` / `transcribeFileRaw` returning `RawTextResult` with `.text`), constant-time `verifyWebhookSignature` / `constructWebhookEvent`, and zero third-party runtime dependencies (pure-Rust `rustls-ring` in Rust). Request payload fields are `snake_case` matching OpenAPI; TypeScript SDK client/call options are `camelCase`.
+All 7 official SDKs share the same design: typed OpenAPI-synced models/constants, `SPORK_API_KEY` env fallback (or explicit `apiKey` / `api_key` for Cloudflare Workers / edge runtimes), safe `429`/`502`/`503`/`504` retries on `GET` or idempotent calls, `SporkApiError` properties (`isRetryable`, `isRateLimited`, `isInsufficientCredits`, `retryAfterSeconds`, `status`, `code`, `requestId` in TS; snake_case in Python/Rust), binary helpers (`*Binary` returning `BinaryResult` with `.bytes` in TS or `.data` in Python), multipart file upload helpers (`removeBackgroundFile*`, `imageTransformFile*`, `transcribeFile*`), raw SRT/VTT captions (`transcribeRaw` / `transcribeFileRaw` returning `RawTextResult` with `.text`), constant-time `verifyWebhookSignature` / `constructWebhookEvent`, and zero third-party runtime dependencies (pure-Rust `rustls-ring` in Rust). Request payload fields are `snake_case` matching OpenAPI; TypeScript SDK client/call options are `camelCase`.
 
 | Language | Package | Install | Markdown Spec |
 | :--- | :--- | :--- | :--- |
@@ -117,6 +117,7 @@ All 6 official SDKs share the same design: typed OpenAPI-synced models/constants
 | PHP | `spork-run/spork-php` | `composer require spork-run/spork-php` | `https://spork.run/sdk/php.md` |
 | Ruby | `spork-run` | `gem install spork-run` | `https://spork.run/sdk/ruby.md` |
 | Rust | `spork-run` | `cargo add spork-run` | `https://spork.run/sdk/rust.md` |
+| .NET (C#) | `Spork.Run` | `dotnet add package Spork.Run` | `https://spork.run/sdk/dotnet.md` |
 | CLI | `@spork-run/cli` | `npm install -g @spork-run/cli` | `https://spork.run/sdk/cli.md` |
 
 ### Try Without an Account (10 Free Credits)
@@ -214,7 +215,7 @@ Python equivalent: `from spork_run import construct_webhook_event, verify_webhoo
 
 ## 3. Critical Gotchas & Best Practices
 
-1. **Signed download URLs expire in 24 hours** (15 minutes in `/try` sandbox). For zero storage retention, pass `store: false` together with `response: "binary"` (or SDK `*Binary` methods) so output bytes stream directly back with nothing written to storage. Otherwise fetch the signed URL within 24h or mint a fresh link via `GET /v1/jobs/{jobId}` (0 credits).
+1. **Signed download URLs expire in 24 hours** (15 minutes in `/try` sandbox). For zero storage retention, pass `store: false` together with `response: "binary"` (or SDK `*Binary` methods) so output bytes stream directly back with nothing written to storage. Otherwise fetch the result within 24h of the job, with its signed URL or a fresh link via `GET /v1/jobs/{jobId}` (0 credits).
 2. **Always pass `Idempotency-Key` (8-128 chars)** on backend retries. Reusing the same key with the same payload replays the cached result for 0 extra credits (returns `410 result_not_stored` if the original call used `store: false`); reusing it with a *different* payload returns `422 idempotency_key_reuse`.
 3. **Closed schemas everywhere (`additionalProperties: false`).** Unknown JSON keys are strictly rejected with `400` so typos (like `preset` instead of `viewport_preset`) never silently bill wrong defaults.
 4. **Chaining stays internal.** Pass any Spork signed `url` directly into `bg_remove` / `POST /v1/bg-remove` (`image_url`), `image_transform` / `POST /v1/image` (`image_url`), or `image_generate` / `POST /v1/image-generate` (`reference_image_urls`); Spork fetches it internally with zero extra download hops.
