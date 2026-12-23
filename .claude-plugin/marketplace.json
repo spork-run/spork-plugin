@@ -1,0 +1,39 @@
+{
+  "name": "spork",
+  "owner": {
+    "name": "Family Media LLC",
+    "email": "support@spork.run",
+    "url": "https://spork.run"
+  },
+  "metadata": {
+    "description": "Official Spork remote MCP server and web/media workflow skills for Claude Code, Cowork, and Claude apps.",
+    "version": "1.0.2",
+    "homepage": "https://spork.run/agents/claude-code"
+  },
+  "plugins": [
+    {
+      "name": "spork",
+      "source": "./claude-plugin",
+      "description": "More tools than you can shake a fork or spoon at. Hosted OAuth 2.1 MCP server for screenshots, URL to Markdown, JSON extraction, HTML to PDF, background removal, image transforms, and Whisper audio transcription.",
+      "version": "1.0.1",
+      "author": {
+        "name": "Family Media LLC",
+        "url": "https://spork.run"
+      },
+      "homepage": "https://spork.run",
+      "repository": "https://github.com/spork-run/spork-plugin",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "screenshots",
+        "pdf",
+        "markdown",
+        "json",
+        "background-removal",
+        "image-transform",
+        "transcription",
+        "whisper"
+      ]
+    }
+  ]
+}

@@ -27,6 +27,13 @@ No-account sandbox (10 free credits/week): `https://mcp.spork.run/try`
 npx skills add spork-run/spork-plugin
 ```
 
+Included skills:
+- `spork-run` — Core MCP & REST setup across all 8 Spork tools
+- `web-to-markdown-rag` — JS-rendered webpages, PDFs, DOCX, and XLSX to clean Markdown / JSON Schema for RAG pipelines
+- `html-to-pdf-invoices` — Print-ready A4/Letter HTML-to-PDF invoices and reports (`@page` CSS + `store: false` zero-retention streaming)
+- `ecommerce-product-photos` — Product photo cutouts, tight cropping, AVIF/WebP compression, AI upscaling, and FLUX.2 generation
+- `audio-srt-subtitles` — Zero-retention Whisper Large v3 Turbo transcripts, word timestamps, SRT/VTT captions, and translation
+
 ### Gemini CLI Extension
 
 ```bash
@@ -35,9 +42,11 @@ gemini extensions install https://github.com/spork-run/spork-plugin
 
 ### Claude Code / Claude Directory
 
-Add the remote MCP server directly:
+Add via the plugin marketplace or register the remote MCP server directly:
 
 ```bash
+/plugin marketplace add spork-run/spork-plugin
+# or directly over Streamable HTTP:
 claude mcp add --transport http spork https://mcp.spork.run/mcp
 ```
 
